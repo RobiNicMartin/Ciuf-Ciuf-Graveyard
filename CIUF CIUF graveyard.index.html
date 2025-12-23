@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>THE CIUF CIUF GRAVEYARD</title>
+
+  <!-- SEO base -->
+  <meta name="description" content="THE CIUF CIUF GRAVEYARD: torneo, rumble e botte random tra 12 fighter. Solo RNG. Solo CIUF." />
+  <meta name="theme-color" content="#0b0b0b" />
+
+  <!-- OpenGraph (anteprima social) -->
+  <meta property="og:title" content="THE CIUF CIUF GRAVEYARD" />
+  <meta property="og:description" content="Dove i fighter entrano. E qualcuno esce… forse. Torneo + Royal Rumble + CIUF CIUF BATTLE." />
+  <meta property="og:type" content="website" />
+  <!-- Sostituisci con l'URL finale del sito quando lo pubblichi -->
+  <meta property="og:url" content="https://example.com/ciuf-ciuf-graveyard/" />
+  <!-- Facoltativo ma consigliato: crea un file og.png (1200x630) e mettilo accanto a index.html -->
+  <meta property="og:image" content="og.png" />
+
+  <!-- Twitter cards -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="THE CIUF CIUF GRAVEYARD" />
+  <meta name="twitter:description" content="Solo RNG. Solo CIUF." />
+  <meta name="twitter:image" content="og.png" />
+
+  <!-- Favicon senza file: emoji -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%AA%A6%3C/text%3E%3C/svg%3E">
+
+  <style>
+    body{background:#0b0b0b;color:#eee;font-family:Arial,sans-serif;text-align:center;margin:0}
+    header{padding:18px 10px 8px}
+    h1{color:#f54242;margin:0 0 6px}
+    p{margin:0;color:#bbb}
+    .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:12px}
+    button{
+      padding:12px 22px;font-size:16px;cursor:pointer;margin:6px;
+      background:#222;color:#fff;border:2px solid #555;border-radius:12px;
+    }
+    button:hover{background:#444}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .controls{
+      width:min(980px,92%);margin:12px auto 0;
+      border:1px solid #333;border-radius:14px;padding:10px;background:#121212;
+      display:flex;justify-content:center;gap:16px;flex-wrap:wrap;align-items:center;
+    }
+    .controlBox{display:flex;gap:10px;align-items:center}
+    .controlBox label{color:#bbb;font-size:14px}
+    input[type="range"]{width:220px}
+    .mini{color:#aaa;font-size:12px}
+
+    #matchWrap{
+      width:min(980px,92%);margin:14px auto 0;display:none;
+      border:1px solid #333;border-radius:14px;padding:12px;background:#121212;
+    }
+    #matchTitle{font-weight:bold;color:#f5b642;margin:6px 0 10px}
+    .arena{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+    .fighterCard{
+      width:420px;max-width:92vw;background:#1a1a1a;border:2px solid #444;border-radius:14px;
+      padding:14px;text-align:left;
+    }
+    .nameLine{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+    .fname{font-size:20px;font-weight:bold}
+    .odds{font-size:13px;color:#bbb}
+    .hpLine{margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+    .hpText{font-weight:bold}
+    .barOuter{
+      width:100%;height:18px;border-radius:10px;background:#2a2a2a;border:1px solid #3a3a3a;
+      overflow:hidden;margin-top:6px;
+    }
+    .barInner{height:100%;width:100%;background:#f54242;transition:width .12s linear}
+
+    #log{
+      margin:16px auto;width:min(980px,92%);height:360px;overflow-y:auto;
+      border-top:2px solid #555;padding-top:10px;text-align:left;
+    }
+    .round{color:#f5b642;font-weight:bold;margin-top:12px}
+
+    #stats{width:min(980px,92%);margin:0 auto 20px}
+    table{margin:14px auto;border-collapse:collapse;width:100%}
+    th,td{border:1px solid #444;padding:8px}
+    th{background:#222}
+
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+      background:#1c1c1c;border:1px solid #444;color:#eee;
+      padding:10px 14px;border-radius:12px;display:none;
+      box-shadow:0 8px 24px rgba(0,0,0,.35);
+      max-width:92vw;
+    }
+    .footer{padding:14px 10px 18px;color:#666}
+    a{color:#bbb}
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>🪦 THE CIUF CIUF GRAVEYARD 🪦</h1>
+  <p>Dove i fighter entrano. E qualcuno esce… forse.</p>
+
+  <div class="row">
+    <button onclick="startCiufCiufBattle()">🥊 CIUF CIUF BATTLE (1v1 Random)</button>
+    <button onclick="startTournament()">🏆 TORNEO (click per ogni match)</button>
+    <button onclick="startRumble()">💀 ROYAL RUMBLE (click per ogni match)</button>
+    <button onclick="showStats()">📊 CLASSIFICA STORICA</button>
+    <button onclick="resetStats()">🗑️ RESET STATS</button>
+  </div>
+
+  <div class="row">
+    <button onclick="toggleFullscreen()">🖥️ Fullscreen</button>
+    <button onclick="copyLink()">🔗 Copia link</button>
+    <button onclick="shareGame()">📤 Condividi</button>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controlBox">
+    <label for="speedRange">🎚️ Velocità botte</label>
+    <input id="speedRange" type="range" min="60" max="700" value="220" step="10" />
+    <span class="mini" id="speedLabel">220 ms</span>
+  </div>
+
+  <div class="controlBox">
+    <label for="soundToggle">🔊 Suono</label>
+    <input id="soundToggle" type="checkbox" checked />
+    <span class="mini">(attiva/disattiva)</span>
+  </div>
+</div>
+
+<div id="matchWrap">
+  <div id="matchTitle">Match</div>
+
+  <div class="arena">
+    <div class="fighterCard">
+      <div class="nameLine">
+        <div class="fname" id="p1name">---</div>
+        <div class="odds" id="p1odds"></div>
+      </div>
+      <div class="hpLine">
+        <div class="hpText">HP: <span id="p1hp">-</span></div>
+        <div class="mini" id="p1tag"></div>
+      </div>
+      <div class="barOuter"><div class="barInner" id="p1bar"></div></div>
+    </div>
+
+    <div class="fighterCard">
+      <div class="nameLine">
+        <div class="fname" id="p2name">---</div>
+        <div class="odds" id="p2odds"></div>
+      </div>
+      <div class="hpLine">
+        <div class="hpText">HP: <span id="p2hp">-</span></div>
+        <div class="mini" id="p2tag"></div>
+      </div>
+      <div class="barOuter"><div class="barInner" id="p2bar"></div></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <button id="startMatchBtn" onclick="userStartMatch()">▶️ INIZIA MATCH</button>
+    <button id="nextBtn" onclick="queueNextMatch()" disabled>➡️ PROSSIMO MATCH</button>
+  </div>
+  <div class="mini">Torneo/Rumble: ogni match parte SOLO quando clicchi “INIZIA MATCH”.</div>
+</div>
+
+<div id="log"></div>
+<div id="stats"></div>
+
+<div class="toast" id="toast"></div>
+
+<div class="footer">
+  <div class="mini">Tip: per un’anteprima social perfetta aggiungi <code>og.png</code> (1200×630) accanto a <code>index.html</code>.</div>
+</div>
+
+<script>
+/* ======================
+   DATI
+====================== */
+const fighters = [
+ "Il Maestro","Gianlu","Edo La Garanzia","Cali","Dave",
+ "Bobbide","Molerto","Roblin","Siberiottide",
+ "Samuel Scott","Ale PT","Max La Queen"
+];
+
+const taunts = {
+ "Il Maestro": ["lavatrice di merda"],
+ "Gianlu": ["fanculo tutto e tutti"],
+ "Edo La Garanzia": ["datemi un altro gin tonic"],
+ "Cali": ["sì ma ci hai fatto sesso o noooo"],
+ "Dave": ["sto cristando dio ciuf ciuf"],
+ "Bobbide": ["potere della 104 a meeeee"],
+ "Molerto": ["benvenuti nel LIMBO"],
+ "Roblin": ["bella sta pianta da coltivare"],
+ "Siberiottide": ["CRISTODDIOOOOOOOOOOOOOO"],
+ "Samuel Scott": ["what's your problem mate, drink whiskey"],
+ "Ale PT": ["quanto fai di panca? coglione"],
+ "Max La Queen": ["Ambulagna gne gne"]
+};
+
+/* ======================
+   STATS (persistenti)
+====================== */
+let stats = JSON.parse(localStorage.getItem("ciufStats")) || {};
+fighters.forEach(f => { if(!stats[f]) stats[f] = {win:0, lose:0}; });
+function saveStats(){ localStorage.setItem("ciufStats", JSON.stringify(stats)); }
+
+/* ======================
+   UI HELPERS
+====================== */
+const el = (id)=>document.getElementById(id);
+function log(msg, cls=""){ el("log").innerHTML += `<p class="${cls}">${msg}</p>`; el("log").scrollTop = el("log").scrollHeight; }
+function clearLog(){ el("log").innerHTML = ""; el("stats").innerHTML = ""; }
+function showMatchUI(show=true){ el("matchWrap").style.display = show ? "block" : "none"; }
+function setButtons({canStart, canNext}){ el("startMatchBtn").disabled = !canStart; el("nextBtn").disabled = !canNext; }
+function shuffle(arr){ return arr.sort(()=>Math.random()-0.5); }
+function randomTaunt(name){ const arr = taunts[name] || ["CIUF."]; return arr[Math.floor(Math.random()*arr.length)]; }
+
+function toast(msg){
+  const t = el("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>{ t.style.display = "none"; }, 1800);
+}
+
+function odds(name){
+  const total = stats[name].win + stats[name].lose + 1;
+  const bias = stats[name].win / total;
+  const base = 1.1 + (1 - bias) * 1.2;
+  const noise = (Math.random() * 0.8);
+  return (base + noise).toFixed(2);
+}
+
+function renderCards(a,b,tagA="",tagB=""){
+  showMatchUI(true);
+  el("p1name").textContent = a;
+  el("p2name").textContent = b;
+  el("p1odds").textContent = `quota ${odds(a)}`;
+  el("p2odds").textContent = `quota ${odds(b)}`;
+  el("p1tag").textContent = tagA;
+  el("p2tag").textContent = tagB;
+  el("p1hp").textContent = "100"; el("p2hp").textContent = "100";
+  el("p1bar").style.width = "100%"; el("p2bar").style.width = "100%";
+}
+
+/* ======================
+   SLIDER VELOCITÀ
+====================== */
+let hitDelayMs = 220;
+const speedRange = el("speedRange");
+const speedLabel = el("speedLabel");
+speedRange.addEventListener("input", ()=>{
+  hitDelayMs = Number(speedRange.value);
+  speedLabel.textContent = `${hitDelayMs} ms`;
+});
+hitDelayMs = Number(speedRange.value);
+speedLabel.textContent = `${hitDelayMs} ms`;
+
+/* ======================
+   AUDIO “CIUF CIUF”
+====================== */
+let audioCtx = null;
+function ensureAudio(){
+  if(audioCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new AC();
+}
+function soundEnabled(){ return el("soundToggle").checked; }
+
+function beep(freq, durMs, type="square", gainVal=0.05){
+  if(!soundEnabled()) return;
+  ensureAudio();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+  gain.gain.linearRampToValueAtTime(0, now + durMs/1000);
+
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + durMs/1000 + 0.02);
+}
+function ciufCiuf(){
+  if(!soundEnabled()) return;
+  beep(220, 70, "square", 0.06);
+  setTimeout(()=>beep(180, 90, "square", 0.06), 85);
+}
+function winSound(){
+  if(!soundEnabled()) return;
+  beep(330, 80, "triangle", 0.07);
+  setTimeout(()=>beep(440, 120, "triangle", 0.07), 90);
+}
+
+/* ======================
+   ENGINE MATCH
+====================== */
+function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+
+let currentMatch = null;
+let matchRunning = false;
+
+function updateHPUI(hpA, hpB){
+  el("p1hp").textContent = Math.max(0, hpA);
+  el("p2hp").textContent = Math.max(0, hpB);
+  el("p1bar").style.width = `${Math.max(0, hpA)}%`;
+  el("p2bar").style.width = `${Math.max(0, hpB)}%`;
+}
+
+async function runMatch(a,b){
+  matchRunning = true;
+  setButtons({canStart:false, canNext:false});
+
+  let hpA = 100, hpB = 100;
+  updateHPUI(hpA, hpB);
+
+  log(`🥊 <strong>${a}</strong> VS <strong>${b}</strong>`);
+  let turn = Math.random() < 0.5 ? 0 : 1;
+
+  while(hpA > 0 && hpB > 0){
+    const attacker = turn === 0 ? a : b;
+    const moveRoll = Math.random();
+    const move = moveRoll < 0.55 ? "PUGNO" : (moveRoll < 0.85 ? "CALCIO" : "SPECIALE");
+    const dmg = move === "PUGNO" ? (Math.floor(Math.random()*10)+5)
+              : move === "CALCIO" ? (Math.floor(Math.random()*15)+5)
+              : (Math.floor(Math.random()*30)+10);
+
+    ciufCiuf();
+    log(`💥 <strong>${attacker}</strong>: "${randomTaunt(attacker)}" <span class="mini">(${move} -${dmg})</span>`);
+
+    if(turn === 0) hpB -= dmg; else hpA -= dmg;
+    updateHPUI(hpA, hpB);
+
+    await sleep(hitDelayMs);
+    turn = 1 - turn;
+  }
+
+  const winner = (hpA > 0) ? a : b;
+  const loser  = (winner === a) ? b : a;
+
+  stats[winner].win++;
+  stats[loser].lose++;
+  saveStats();
+
+  winSound();
+  log(`🏆 <strong>VINCE ${winner}</strong>`);
+  log("— — —");
+
+  matchRunning = false;
+  return winner;
+}
+
+/* ======================
+   MATCH CONTROLLER (click to start)
+====================== */
+function setMatch(a,b,ctx,onDone){
+  currentMatch = {a,b,ctx,onDone,winner:null,_done:null};
+  renderCards(a,b,ctx.tagA || "", ctx.tagB || "");
+  el("matchTitle").textContent = ctx.title || "Match";
+  setButtons({canStart:true, canNext:false});
+}
+
+async function userStartMatch(){
+  // primo gesto utente: sblocca audio su browser mobili
+  ensureAudio();
+
+  if(!currentMatch || matchRunning) return;
+  const {a,b,onDone} = currentMatch;
+  const winner = await runMatch(a,b);
+
+  setButtons({canStart:false, canNext:true});
+  currentMatch.winner = winner;
+  currentMatch._done = (typeof onDone === "function") ? ()=>onDone(winner) : null;
+}
+
+function queueNextMatch(){
+  if(!currentMatch || matchRunning) return;
+  setButtons({canStart:false, canNext:false});
+  if(currentMatch._done) currentMatch._done();
+  currentMatch = null;
+}
+
+/* ======================
+   MODI DI GIOCO
+====================== */
+function pickTwoDistinct(){
+  const a = fighters[Math.floor(Math.random()*fighters.length)];
+  let b = fighters[Math.floor(Math.random()*fighters.length)];
+  while(b === a) b = fighters[Math.floor(Math.random()*fighters.length)];
+  return [a,b];
+}
+
+function startCiufCiufBattle(){
+  clearLog();
+  const [a,b] = pickTwoDistinct();
+  log(`<span class="round">🥊 CIUF CIUF BATTLE</span>`);
+  setMatch(a,b,{title:"🥊 CIUF CIUF BATTLE", tagA:"1v1 random", tagB:"1v1 random"}, ()=>{
+    log(`<span class="round">Fine battle. Per rifare: clicca di nuovo CIUF CIUF BATTLE.</span>`);
+    setButtons({canStart:false, canNext:false});
+  });
+}
+
+let tournamentState = null;
+function startTournament(){
+  clearLog();
+  showMatchUI(true);
+
+  tournamentState = { participants: shuffle([...fighters]), roundNum: 1, idx: 0, winners: [] };
+  log(`<span class="round">🏆 TORNEO DEL CIUF CIUF — click per ogni match</span>`);
+  log(`<span class="round">⚔️ Round 1</span>`);
+  nextTournamentMatch();
+}
+
+function nextTournamentMatch(){
+  const st = tournamentState;
+  if(!st) return;
+
+  if(st.participants.length === 1){
+    log(`<span class="round">👑 CAMPIONE DEL GRAVEYARD: ${st.participants[0]}</span>`);
+    setButtons({canStart:false, canNext:false});
+    return;
+  }
+
+  if(st.idx >= st.participants.length){
+    st.participants = shuffle([...st.winners]);
+    st.winners = [];
+    st.idx = 0;
+    st.roundNum += 1;
+
+    log(`<span class="round">⚔️ Round ${st.roundNum}</span>`);
+    nextTournamentMatch();
+    return;
+  }
+
+  const a = st.participants[st.idx];
+  const b = st.participants[st.idx + 1] ?? null;
+  const label = `Round ${st.roundNum} • Match ${Math.floor(st.idx/2)+1}`;
+
+  if(b === null){
+    log(`🍀 <strong>${a}</strong> avanza a cazzo (bye)`);
+    st.winners.push(a);
+    st.idx += 1;
+    nextTournamentMatch();
+    return;
+  }
+
+  setMatch(a,b,{title:`🏆 TORNEO — ${label}`, tagA:label, tagB:label}, (winner)=>{
+    st.winners.push(winner);
+    st.idx += 2;
+    nextTournamentMatch();
+  });
+}
+
+let rumbleState = null;
+function startRumble(){
+  clearLog();
+  showMatchUI(true);
+
+  rumbleState = { alive: [...fighters], step: 0 };
+  log(`<span class="round">💀 ROYAL RUMBLE — click per ogni match</span>`);
+  nextRumbleMatch();
+}
+
+function nextRumbleMatch(){
+  const st = rumbleState;
+  if(!st) return;
+
+  if(st.alive.length <= 1){
+    log(`<span class="round">👑 RE DEL ROYAL RUMBLE: ${st.alive[0]}</span>`);
+    setButtons({canStart:false, canNext:false});
+    return;
+  }
+
+  st.step++;
+  const alive = st.alive;
+  const a = alive[Math.floor(Math.random()*alive.length)];
+  let b = alive[Math.floor(Math.random()*alive.length)];
+  while(b === a) b = alive[Math.floor(Math.random()*alive.length)];
+
+  const label = `Rumble #${st.step} • Alive: ${alive.length}`;
+  setMatch(a,b,{title:`💀 ROYAL RUMBLE — ${label}`, tagA:label, tagB:label}, (winner)=>{
+    const loser = (winner === a) ? b : a;
+    st.alive = st.alive.filter(x => x !== loser);
+    log(`☠️ <strong>${loser}</strong> ELIMINATO`);
+    nextRumbleMatch();
+  });
+}
+
+/* ======================
+   STATS UI
+====================== */
+function showStats(){
+  let html = `<h2>📊 CLASSIFICA STORICA</h2>
+  <table><tr><th>Fighter</th><th>Vittorie</th><th>Sconfitte</th></tr>`;
+  fighters.forEach(f=>{
+    html += `<tr><td>${f}</td><td>${stats[f].win}</td><td>${stats[f].lose}</td></tr>`;
+  });
+  html += `</table>`;
+  el("stats").innerHTML = html;
+}
+
+function resetStats(){
+  if(!confirm("Sei sicuro di voler cancellare TUTTO?")) return;
+  localStorage.removeItem("ciufStats");
+  location.reload();
+}
+
+/* ======================
+   FULLSCREEN + SHARE + COPY
+====================== */
+async function toggleFullscreen(){
+  try{
+    if(!document.fullscreenElement){
+      await document.documentElement.requestFullscreen();
+      toast("Fullscreen ON 🖥️");
+    } else {
+      await document.exitFullscreen();
+      toast("Fullscreen OFF");
+    }
+  }catch(e){
+    toast("Fullscreen non disponibile qui 😭");
+  }
+}
+
+async function copyLink(){
+  const url = location.href;
+  try{
+    await navigator.clipboard.writeText(url);
+    toast("Link copiato ✅");
+  }catch(e){
+    // fallback
+    const ta = document.createElement("textarea");
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    toast("Link copiato ✅");
+  }
+}
+
+async function shareGame(){
+  const shareData = {
+    title: "THE CIUF CIUF GRAVEYARD",
+    text: "Solo RNG. Solo CIUF. Vieni a vedere chi paga da bere.",
+    url: location.href
+  };
+
+  try{
+    if(navigator.share){
+      await navigator.share(shareData);
+    } else {
+      await copyLink();
+      toast("Condivisione non supportata: link copiato ✅");
+    }
+  }catch(e){
+    // utente annulla: non facciamo drama
+  }
+}
+</script>
+</body>
+</html>
